@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascending Agency</title>
+    <link rel="icon" type="image/png" href="imgs/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #1a0307; /* Premium Deep Burgundy Background */
+            --primary: #991b1b; /* Sophisticated Dark Red Accent */
+            --primary-hover: #b91c1c; /* Vibrant Burgundy Hover State */
+            --glass: rgba(255, 255, 255, 0.02);
+            --glass-hover: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --text-muted: #a1a1aa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: white; overflow-x: hidden; min-height: 100vh; }
+
+        /* Smooth Mouse Glow Behind Form - Shifted to Dark Red Ambient */
+        .mouse-glow {
+            position: fixed;
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(153, 27, 27, 0.15) 0%, transparent 65%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Centered Logo Navbar Container - Kept Original Dark Base to Match Logo Asset */
+        header {
+            position: fixed;
+            top: 30px; left: 50%;
+            transform: translateX(-50%);
+            width: 90%; max-width: 1100px;
+            display: flex; justify-content: center; align-items: center;
+            padding: 14px 0;
+            background: rgba(10, 10, 10, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            z-index: 2000;
+        }
+        .logo-img {
+            width: 60px; height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .contact-wrapper {
+            position: relative;
+            padding: 160px 5% 80px;
+            display: flex; flex-direction: column; align-items: center;
+            z-index: 10;
+        }
+
+        .contact-header { text-align: center; margin-bottom: 40px; }
+        .contact-header h1 {
+            font-size: clamp(36px, 5vw, 64px); font-weight: 900;
+            background: linear-gradient(180deg, #fff 40%, #a1a1aa 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        /* Perfected Glassmorphic Card */
+        .glass-form {
+            width: 100%; max-width: 600px;
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            padding: 45px; border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .form-group { margin-bottom: 24px; position: relative; }
+        .form-group label {
+            display: block; font-size: 10px; text-transform: uppercase;
+            letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 10px; font-weight: 700;
+        }
+
+        input {
+            width: 100%; padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px; color: white; font-size: 15px; outline: none;
+            transition: 0.3s ease;
+        }
+        input:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.03); }
+
+        .sales-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+
+        /* Custom Premium Dropdown */
+        .custom-select-wrapper { position: relative; }
+        .select-trigger {
+            padding: 16px 20px; background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--glass-border); border-radius: 14px;
+            cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+            font-size: 15px; transition: 0.3s ease;
+        }
+        .select-trigger:hover { border-color: rgba(255, 255, 255, 0.2); }
+        
+        .select-options {
+            position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+            background: rgba(20, 5, 8, 0.85); /* Deep burgundy tinted option box overlay */
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); 
+            border-radius: 14px;
+            overflow: hidden; display: none; z-index: 100;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+        }
+        .select-options.show { display: block; }
+        .option {
+            padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+            cursor: pointer; transition: 0.2s; font-size: 14px; color: #d4d4d8;
+        }
+        .option:hover { background: var(--primary); color: white; }
+        .option img, .selected-content img { width: 22px; height: 16px; object-fit: cover; border-radius: 2px; }
+        .selected-content { display: flex; align-items: center; gap: 12px; }
+
+        /* Premium Interactive Button */
+        .submit-btn {
+            width: 100%; padding: 18px; border-radius: 14px; border: none;
+            background: #fff; color: #000; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 1px; font-size: 14px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 8px;
+        }
+        .submit-btn:hover { background: var(--primary-hover); color: #fff; transform: translateY(-2px); }
+        
+        .submit-btn:disabled {
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.15);
+            cursor: not-allowed;
+            transform: none !important;
+            border: 1px solid var(--glass-border);
+        }
+
+        @media (max-width: 768px) {
+            header { top: 20px; padding: 12px 0; }
+            .logo-img { height: 32px; width: auto; }
+            .glass-form { padding: 30px 20px; border-radius: 24px; }
+            .sales-row { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mouse-glow" id="glow"></div>
+
+    <header>
+        <a href="index.html">
+            <img src="imgs/logo.png" alt="Ascending Agency Logo" class="logo-img">
+        </a>
+    </header>
+
+    <section class="contact-wrapper">
+        <div class="contact-header">
+            <h1>Scale Your Brand</h1>
+        </div>
+
+        <form class="glass-form" id="contactForm" action="https://formspree.io/f/meevdopp" method="POST">
+            
+            <div class="sales-row">
+                <div class="form-group">
+                    <label>Last Month Sales</label>
+                    <input type="text" name="Sales_Amount" id="salesInput" placeholder="Enter your Last Month Sales" required oninput="validateNumbers(this)" maxlength="8">
+                </div>
+                <div class="form-group">
+                    <label>Currency</label>
+                    <div class="custom-select-wrapper">
+                        <input type="hidden" name="Currency" id="currInput" required>
+                        <div class="select-trigger" id="currTrigger">
+                            <span class="selected-content" style="color: #666;">Select Currency</span>
+                        </div>
+                        <div class="select-options" id="currOptions">
+                            <div class="option" data-value="EGP"><img src="https://flagcdn.com/eg.svg"> EGP</div>
+                            <div class="option" data-value="SAR"><img src="https://flagcdn.com/sa.svg"> SAR</div>
+                            <div class="option" data-value="QAR"><img src="https://flagcdn.com/qa.svg"> QAR</div>
+                            <div class="option" data-value="AED"><img src="https://flagcdn.com/ae.svg"> AED</div>
+                            <div class="option" data-value="KWD"><img src="https://flagcdn.com/kw.svg"> KWD</div>
+                            <div class="option" data-value="USD"><img src="https://flagcdn.com/us.svg"> USD</div>
+                            <div class="option" data-value="GBP"><img src="https://flagcdn.com/gb.svg"> GBP</div>
+                            <div class="option" data-value="EUR"><img src="https://flagcdn.com/eu.svg"> EUR</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" name="Name" id="nameInput" placeholder="Enter Your Name" required oninput="validateLetters(this)" maxlength="20">
+            </div>
+
+            <div class="form-group">
+                <label>Whatsapp Number</label>
+                <input type="text" name="Phone" id="phoneInput" placeholder="Enter Your Whatsapp Number" required oninput="validateNumbers(this)" maxlength="18">
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn" disabled>Send Message</button>
+        </form>
+    </section>
+
+    <script>
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Validation for numbers only (Sales and Phone)
+        function validateNumbers(input) {
+            input.value = input.value.replace(/[^0-9]/g, '');
+            checkForm();
+        }
+
+        // Validation for letters only (Supports Arabic and English characters + Spaces)
+        function validateLetters(input) {
+            input.value = input.value.replace(/[^a-zA-Z\s\u0600-\u06FF]/g, '');
+            checkForm();
+        }
+
+        // Dynamic Dropdown Trigger Function
+        function setupDropdown(triggerId, optionsId, inputId) {
+            const trigger = document.getElementById(triggerId);
+            const options = document.getElementById(optionsId);
+            const hiddenInput = document.getElementById(inputId);
+            
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                options.classList.toggle('show');
+            });
+
+            options.querySelectorAll('.option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    const contentSpan = trigger.querySelector('.selected-content');
+                    contentSpan.innerHTML = opt.innerHTML;
+                    contentSpan.style.color = "white";
+                    hiddenInput.value = opt.getAttribute('data-value');
+                    options.classList.remove('show');
+                    checkForm();
+                });
+            });
+        }
+
+        // Precise Validation Mapping for Extracted Form Fields
+        function checkForm() {
+            const currency = document.getElementById('currInput').value;
+            const sales = document.getElementById('salesInput').value.trim();
+            const name = document.getElementById('nameInput').value.trim();
+            const phone = document.getElementById('phoneInput').value.trim();
+
+            if (currency && sales !== "" && name !== "" && phone !== "") {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        // Initialize active currency selector layout
+        setupDropdown('currTrigger', 'currOptions', 'currInput');
+
+        window.addEventListener('click', () => {
+            document.querySelectorAll('.select-options').forEach(opt => opt.classList.remove('show'));
+        });
+
+        // Track mouse movement for sleek burgundy ambient background glow
+        const glow = document.getElementById('glow');
+        document.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+    </script>
+</body>
+</html>
